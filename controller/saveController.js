@@ -8,20 +8,32 @@ const getAllData = async (req, res) => {
 
 //등록
 const createTest = async (req, res) => {
-  const images = {
-    image: `/uploads/${req.files["image"][0].filename}`,
-    subImage1: `/uploads/${req.files["subImage1"][0].filename}`,
-    subImage2: `/uploads/${req.files["subImage2"][0].filename}`,
-  };
-  console.log(images);
-  const createData = await savemodel.postData({ ...req.body, ...images });
-  res.status(200).json({ message: "등록 성공", data: createData });
+  try {
+    if (!["image", "subImage1", "subImage2"].every((key) => req.files?.[key]?.[0])) {
+      return res.status(400).json({ error: "이미지 3장이 필요합니다." });
+    }
+    const images = {
+      image: `/uploads/${req.files["image"][0].filename}`,
+      subImage1: `/uploads/${req.files["subImage1"][0].filename}`,
+      subImage2: `/uploads/${req.files["subImage2"][0].filename}`,
+    };
+    const createData = await savemodel.postData({ ...req.body, ...images });
+    res.status(200).json({ message: "등록 성공", data: createData });
+  } catch (error) {
+    console.error("등록 실패:", error);
+    res.status(500).json({ error: "등록에 실패했습니다." });
+  }
 };
 
 // 해당 아이디 삭제
 const deleteData = async (req, res) => {
-  await savemodel.deleteRow(req.params.id);
-  res.send("200");
+  try {
+    await savemodel.deleteRow(req.params.id);
+    res.sendStatus(200);
+  } catch (error) {
+    console.error("삭제 실패:", error);
+    res.status(500).json({ error: "삭제에 실패했습니다." });
+  }
 };
 
 // 수정 페이지 이동

@@ -2,6 +2,7 @@ const express = require("express");
 const saveController = require("../controller/saveController");
 const multer = require("multer");
 const path = require("path");
+const { randomUUID } = require("crypto");
 const router = express.Router();
 
 // Multer 설정 (파일 업로드)
@@ -11,7 +12,7 @@ const storage = multer.diskStorage({
   },
   filename(req, file, cb) {
     const ext = path.extname(file.originalname);
-    cb(null, Date.now() + ext);
+    cb(null, randomUUID() + ext);
   },
 });
 

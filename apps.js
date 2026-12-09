@@ -4,7 +4,33 @@ const multer = require("multer");
 const path = require("path");
 const port = 3000;
 const fs = require("fs");
+require("dotenv").config({ path: ".env.local" });
 require("dotenv").config();
+
+// Temporary JSON API used by the Next.js frontend until the backend is migrated.
+const foodModel = require("./models/mainModel");
+app.get("/api/foods", async (req, res) => {
+  try {
+    const foods = req.query.name
+      ? await foodModel.getByName(String(req.query.name))
+      : await foodModel.allData();
+    res.json(foods);
+  } catch (error) {
+    console.error("맛집 목록 조회 실패:", error);
+    res.status(500).json({ error: "맛집 목록을 불러오지 못했습니다." });
+  }
+});
+
+app.get("/api/foods/:id", async (req, res) => {
+  try {
+    const [food] = await foodModel.getOne(req.params.id);
+    if (!food) return res.status(404).json({ error: "맛집을 찾을 수 없습니다." });
+    res.json(food);
+  } catch (error) {
+    console.error("맛집 조회 실패:", error);
+    res.status(500).json({ error: "맛집을 불러오지 못했습니다." });
+  }
+});
 
 // 파일 업로드 설정
 const storage = multer.diskStorage({
@@ -65,7 +91,7 @@ app.get("/get-images", (req, res) => {
 });
 
 app.get("/config", (req, res) => {
-  res.json({ NCP_CLIENT_ID: process.env.local.NCP_CLIENT_ID });
+  res.json({ NCP_CLIENT_ID: process.env.NCP_CLIENT_ID || "" });
 });
 
 app.listen(port, () => {
