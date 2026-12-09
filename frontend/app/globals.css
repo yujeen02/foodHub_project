@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+@theme {
+  --color-forest: #123e39;
+  --color-sage: #477a68;
+  --color-gold: #eabc72;
+  --color-ink: #1d302f;
+  --color-paper: #fafaf7;
+}
+
+@layer base {
+  body { @apply m-0 bg-paper text-ink antialiased; font-family: Arial, "Apple SD Gothic Neo", sans-serif; }
+  a { @apply no-underline; }
+  button { @apply cursor-pointer; }
+  button:disabled { @apply cursor-wait opacity-60; }
+}
